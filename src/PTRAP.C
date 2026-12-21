@@ -1325,10 +1325,8 @@ bool PTRAP_Install_PM_PortTraps( void )
     /* reset hdpmi=32 option in case it is set */
     _hdpmi_set_context_mode( 0 );
 
-#ifndef NOTFLAT
-    /* install CLI handler */
+    /* install CLI handler (16-bit too: HDPMI16i runs clients at IOPL 0) */
     _hdpmi_set_cli_handler( _hdpmi_CliHandler );
-#endif
     for ( i = 0; i < maxranges; i++ ) {
         if ( portranges[i+1] > portranges[i] ) { /* skip if range is empty */
             start = PortTable[portranges[i]];
@@ -1680,10 +1678,8 @@ bool PTRAP_Uninstall_PM_PortTraps( void )
     for ( i = 0; traphdl[i]; i++ )
         _hdpmi_uninstall_trap( traphdl[i] );
 
-#ifndef NOTFLAT
     /* uninstall CLI trap handler */
     _hdpmi_set_cli_handler( NULL );
-#endif
 
     return true;
 }
