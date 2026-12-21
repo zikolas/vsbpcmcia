@@ -298,10 +298,10 @@ error:
 	ret
 _hdpmi_rmcbIO endp
 
-ifndef NOTFLAT ; currently not active for 16-bit
-
 ;--- CLI trap handler
 ;--- will only be called if CR4.PVI is 0.
+;--- 16-bit (NOTFLAT): HDPMI16i runs clients at IOPL 0 too, so the same
+;--- PUSHF/CLI...POPF heal applies; HDPMI builds a 16-bit IRET frame.
 
  ifdef NOTFLAT
 IRETWS struct
@@ -330,17 +330,12 @@ _hdpmi_CliHandler proc public
 	lds esi, fword ptr [esp+2*4].IRETDS.rEip
  endif
 
- ifndef NOTFLAT
 	cmp esi, 3
 	jb unchanged
 	cmp word ptr [esi-3], 589Ch	; "pushfd" "pop eax"; needed by ID games' DOS/4G
 	jz enable
-	cmp byte ptr [esi-2], 9Ch	; "pushfd"; needed by Stargunner?
+	cmp byte ptr [esi-2], 9Ch	; "pushfd"; needed by Stargunner? and Tyrian (16-bit)
 	jnz unchanged
- else
-;--- 16-bit
-	jmp unchanged ;comment out if CLI is to be a NOP in 16-bit (needed for unpatched tyrian2k?)
- endif
 enable:
 	push eax
 	insPUSHF
@@ -353,6 +348,5 @@ unchanged:
 	insIRET
 _hdpmi_CliHandler endp
 
-endif
 
 	END
